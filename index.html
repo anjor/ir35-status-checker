@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IR35 Status Checker — Inside or Outside IR35? Free Assessment Tool</title>
+    <meta name="description" content="Free IR35 determination tool for UK contractors. Check if your contract is inside or outside IR35 with our comprehensive assessment based on HMRC CEST factors.">
+    <meta name="keywords" content="IR35 calculator, IR35 checker, IR35 determination, CEST tool, contractor IR35, inside outside IR35">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .progress-container {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #28a745, #20c997);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-align: center;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .question-container {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .question-container.active {
+            display: block;
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .question-description {
+            color: #6c757d;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #e8f5e8;
+            border-color: #28a745;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.2);
+        }
+        
+        .option h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .option p {
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+        }
+        
+        .result-badge {
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .inside {
+            background: #ffe6e6;
+            color: #dc3545;
+            border: 2px solid #dc3545;
+        }
+        
+        .outside {
+            background: #e6f7e6;
+            color: #28a745;
+            border: 2px solid #28a745;
+        }
+        
+        .uncertain {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+        
+        .result-description {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #495057;
+        }
+        
+        .confidence-score {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .revenue-section {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            margin: 30px -30px -40px -30px;
+            text-align: center;
+        }
+        
+        .revenue-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .revenue-section p {
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .cta-button {
+            background: white;
+            color: #667eea;
+            padding: 15px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .content { padding: 30px 20px; }
+            .question { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 IR35 Status Checker</h1>
+            <p>Determine if your contract is inside or outside IR35 with our comprehensive assessment tool</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Question 1 of 6</div>
+        </div>
+        
+        <div class="content">
+            <!-- Question 1: Control -->
+            <div class="question-container active" id="q1">
+                <div class="question">Who decides how, when, and where you carry out the work?</div>
+                <div class="question-description">Control is a key factor in IR35 determination. Consider who has the final say over working methods, hours, and location.</div>
+                <div class="options">
+                    <div class="option" data-value="inside" data-score="3">
+                        <h4>🏢 The client decides everything</h4>
+                        <p>Client sets your working hours, location, and methods. You follow their procedures and processes closely.</p>
+                    </div>
+                    <div class="option" data-value="outside" data-score="1">
+                        <h4>✅ You decide everything</h4>
+                        <p>You have complete freedom over when, where, and how you work. Client only cares about the end result.</p>
+                    </div>
+                    <div class="option" data-value="neutral" data-score="2">
+                        <h4>⚖️ Shared decision making</h4>
+                        <p>Some aspects are client-controlled (like core hours) but you have freedom over methods and some scheduling.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 2: Substitution -->
+            <div class="question-container" id="q2">
+                <div class="question">Can you send someone else to do the work if you're unable to?</div>
+                <div class="question-description">The right of substitution means you can arrange for someone else to do the work in your place without client approval.</div>
+                <div class="options">
+                    <div class="option" data-value="outside" data-score="1">
+                        <h4>✅ Yes, freely</h4>
+                        <p>You can send a substitute without asking permission. The contract allows substitution and you bear the cost.</p>
+                    </div>
+                    <div class="option" data-value="neutral" data-score="2">
+                        <h4>⚖️ With client approval</h4>
+                        <p>You can send someone else, but only with client permission and they need to meet certain criteria.</p>
+                    </div>
+                    <div class="option" data-value="inside" data-score="3">
+                        <h4>🏢 No, must be you personally</h4>
+                        <p>The client specifically wants you to do the work. No substitution is allowed or practical.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 3: Mutuality of Obligation -->
+            <div class="question-container" id="q3">
+                <div class="question">Is there ongoing obligation to provide/accept work beyond the current project?</div>
+                <div class="question-description">Mutuality of obligation exists when the client must provide work and you must accept it, creating an employment-like relationship.</div>
+                <div class="options">
+                    <div class="option" data-value="inside" data-score="3">
+                        <h4>🏢 Yes, ongoing relationship</h4>
+                        <p>There's expectation of continuing work. Client offers additional projects and you're expected to accept them.</p>
+                    </div>
+                    <div class="option" data-value="outside" data-score="1">
+                        <h4>✅ No, project-specific only</h4>
+                        <p>Clear start and end dates. No obligation for future work or expectation you'll accept additional projects.</p>
+                    </div>
+                    <div class="option" data-value="neutral" data-score="2">
+                        <h4>⚖️ Possible extensions</h4>
+                        <p>Current project has fixed terms but there's possibility of extensions or follow-on work by mutual agreement.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 4: Financial Risk -->
+            <div class="question-container" id="q4">
+                <div class="question">Do you bear financial risk and provide your own equipment?</div>
+                <div class="question-description">Genuine contractors typically invest their own money and bear business risks, including providing equipment and covering expenses.</div>
+                <div class="options">
+                    <div class="option" data-value="outside" data-score="1">
+                        <h4>✅ Yes, significant investment/risk</h4>
+                        <p>You provide all equipment, cover expenses, and could make a loss if things go wrong. You invest your own money.</p>
+                    </div>
+                    <div class="option" data-value="neutral" data-score="2">
+                        <h4>⚖️ Some equipment/minor risk</h4>
+                        <p>You provide some tools or software. Limited financial risk but mainly guaranteed payment for time worked.</p>
+                    </div>
+                    <div class="option" data-value="inside" data-score="3">
+                        <h4>🏢 No, client provides everything</h4>
+                        <p>Client provides laptop, software, office space. You're paid for time regardless of outcomes. No financial risk.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 5: Integration -->
+            <div class="question-container" id="q5">
+                <div class="question">How integrated are you into the client's organization?</div>
+                <div class="question-description">Integration looks at whether you work like an employee - attending meetings, having a desk, being listed on org charts, etc.</div>
+                <div class="options">
+                    <div class="option" data-value="inside" data-score="3">
+                        <h4>🏢 Fully integrated</h4>
+                        <p>You have company email, attend all team meetings, listed on org charts, work alongside employees doing similar tasks.</p>
+                    </div>
+                    <div class="option" data-value="neutral" data-score="2">
+                        <h4>⚖️ Partially integrated</h4>
+                        <p>You attend some meetings and collaborate closely but maintain some separation from the permanent team.</p>
+                    </div>
+                    <div class="option" data-value="outside" data-score="1">
+                        <h4>✅ Clearly separate</h4>
+                        <p>You work independently with minimal integration. Limited meetings, your own workspace/tools, distinct role.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 6: Personal Service -->
+            <div class="question-container" id="q6">
+                <div class="question">Does the contract require your personal service specifically?</div>
+                <div class="question-description">Personal service means the client specifically wants your individual skills and you personally must perform the work.</div>
+                <div class="options">
+                    <div class="option" data-value="inside" data-score="3">
+                        <h4>🏢 Must be you personally</h4>
+                        <p>Contract specifies you by name. Client hired you for your specific expertise and experience.</p>
+                    </div>
+                    <div class="option" data-value="neutral" data-score="2">
+                        <h4>⚖️ You or someone equivalent</h4>
+                        <p>Client wants someone with your skills but would accept a substitute with similar qualifications.</p>
+                    </div>
+                    <div class="option" data-value="outside" data-score="1">
+                        <h4>✅ Service-based, not personal</h4>
+                        <p>Contract is for delivering specific outcomes. Client doesn't care who does it as long as it's delivered properly.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="results" id="results">
+                <div class="result-badge" id="resultBadge"></div>
+                <div class="result-description" id="resultDescription"></div>
+                
+                <div class="confidence-score">
+                    <h4>Assessment Confidence</h4>
+                    <p id="confidenceText"></p>
+                    <div class="progress-bar" style="margin-top: 10px;">
+                        <div class="progress-fill" id="confidenceFill"></div>
+                    </div>
+                </div>
+
+                <div class="warning">
+                    <strong>⚠️ Important:</strong> This tool provides guidance only and should not be considered definitive legal or tax advice. IR35 determination can be complex and fact-specific. For contracts worth over £50k/year or complex situations, consider getting professional advice from an IR35 specialist.
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" style="display: none;">Previous</button>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+            </div>
+        </div>
+
+        <div class="revenue-section">
+            <h3>🎯 Get Expert IR35 Review</h3>
+            <p>Uncertain about your status? Get professional IR35 assessment from specialist contractor accountants who understand the nuances.</p>
+            <a href="#" class="cta-button">Find IR35 Specialist →</a>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 1;
+        const totalQuestions = 6;
+        let answers = {};
+        let totalScore = 0;
+
+        function updateProgress() {
+            const progress = ((currentQuestion - 1) / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Question ${currentQuestion} of ${totalQuestions}`;
+        }
+
+        function showQuestion(questionNum) {
+            // Hide all questions
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            
+            // Show current question or results
+            if (questionNum <= totalQuestions) {
+                document.getElementById(`q${questionNum}`).classList.add('active');
+                updateProgress();
+                
+                // Update navigation buttons
+                document.getElementById('prevBtn').style.display = questionNum > 1 ? 'block' : 'none';
+                document.getElementById('nextBtn').textContent = questionNum === totalQuestions ? 'Get Results' : 'Next';
+                document.getElementById('nextBtn').style.display = answers[questionNum] ? 'block' : 'none';
+            } else {
+                showResults();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion <= totalQuestions) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 1) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function showResults() {
+            // Hide question containers and nav buttons
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.style.display = 'none';
+            });
+            document.querySelector('.nav-buttons').style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            
+            // Calculate result
+            const avgScore = totalScore / totalQuestions;
+            let status, description, confidence;
+            
+            if (avgScore <= 1.5) {
+                status = 'outside';
+                description = 'Your contract appears to be <strong>Outside IR35</strong>. You have good indicators of genuine self-employment including control over your work, ability to substitute, and limited integration.';
+                confidence = Math.min(95, 60 + (1.5 - avgScore) * 30);
+            } else if (avgScore >= 2.5) {
+                status = 'inside';
+                description = 'Your contract appears to be <strong>Inside IR35</strong>. The working arrangements suggest an employment relationship with significant client control, integration, and personal service requirements.';
+                confidence = Math.min(95, 60 + (avgScore - 2.5) * 30);
+            } else {
+                status = 'uncertain';
+                description = 'Your IR35 status is <strong>Uncertain</strong>. You have mixed indicators that could support either inside or outside IR35. Professional review recommended.';
+                confidence = Math.max(30, 60 - Math.abs(2 - avgScore) * 20);
+            }
+            
+            // Update result display
+            const badge = document.getElementById('resultBadge');
+            badge.textContent = status === 'outside' ? 'Outside IR35' : status === 'inside' ? 'Inside IR35' : 'Status Uncertain';
+            badge.className = `result-badge ${status}`;
+            
+            document.getElementById('resultDescription').innerHTML = description;
+            document.getElementById('confidenceText').textContent = `${Math.round(confidence)}% confidence in this assessment based on your answers.`;
+            document.getElementById('confidenceFill').style.width = confidence + '%';
+        }
+
+        // Handle option selection
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.option')) {
+                const option = e.target.closest('.option');
+                const questionContainer = option.closest('.question-container');
+                const questionId = questionContainer.id;
+                const questionNum = parseInt(questionId.replace('q', ''));
+                
+                // Remove selection from other options
+                questionContainer.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Select this option
+                option.classList.add('selected');
+                
+                // Store answer
+                const score = parseInt(option.dataset.score);
+                if (answers[questionNum]) {
+                    totalScore -= answers[questionNum];
+                }
+                answers[questionNum] = score;
+                totalScore += score;
+                
+                // Show next button
+                document.getElementById('nextBtn').style.display = 'block';
+                
+                // Auto-advance after short delay
+                setTimeout(() => {
+                    if (currentQuestion < totalQuestions) {
+                        nextQuestion();
+                    } else {
+                        // Enable results button
+                        document.getElementById('nextBtn').textContent = 'Get Results';
+                    }
+                }, 300);
+            }
+        });
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
